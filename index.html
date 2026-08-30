@@ -1,0 +1,1365 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A personalised opportunity discovery platform for students: internships, hackathons, scholarships, fellowships and workshops ranked against your profile.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128225;</text></svg>">
+<style>html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Opportunity Radar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap">
+</head>
+<body>
+<style>
+:root{
+  --paper:#F2F4EC; --surface:#FFFFFF; --surface-2:#E9EDE0; --sunk:#EDF0E5;
+  --line:#D7DDCB; --line-soft:#E4E9DA;
+  --ink:#131C16; --ink-2:#4C5A50; --ink-3:#7A8880;
+  --pine:#0F3B2E; --pine-soft:#DCE9DF;
+  --lime:#5F8A16; --lime-fill:#C7F04A; --lime-wash:#EAF7C6;
+  --apricot:#C0521F; --apricot-wash:#FBE6D8;
+  --urgent:#C2331B; --urgent-wash:#FADDD6;
+  --btn-bg:#0F3B2E; --btn-fg:#EDF9CE;
+  --ring-track:#DDE3D2;
+  --shadow:0 1px 2px rgba(19,28,22,.05), 0 8px 24px -14px rgba(19,28,22,.28);
+  --radius:14px;
+  --f-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --f-body:"Instrument Sans","Segoe UI",system-ui,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#0B1310; --surface:#111D18; --surface-2:#17271F; --sunk:#0F1A15;
+    --line:#243629; --line-soft:#1C2C22;
+    --ink:#E9F2E3; --ink-2:#A0B3A5; --ink-3:#74877B;
+    --pine:#CFEBBE; --pine-soft:#1B2E23;
+    --lime:#C7F04A; --lime-fill:#C7F04A; --lime-wash:#22331A;
+    --apricot:#FFA274; --apricot-wash:#33211A;
+    --urgent:#FF8465; --urgent-wash:#361C17;
+    --btn-bg:#C7F04A; --btn-fg:#0B1310;
+    --ring-track:#243629;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0B1310; --surface:#111D18; --surface-2:#17271F; --sunk:#0F1A15;
+  --line:#243629; --line-soft:#1C2C22;
+  --ink:#E9F2E3; --ink-2:#A0B3A5; --ink-3:#74877B;
+  --pine:#CFEBBE; --pine-soft:#1B2E23;
+  --lime:#C7F04A; --lime-fill:#C7F04A; --lime-wash:#22331A;
+  --apricot:#FFA274; --apricot-wash:#33211A;
+  --urgent:#FF8465; --urgent-wash:#361C17;
+  --btn-bg:#C7F04A; --btn-fg:#0B1310;
+  --ring-track:#243629;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 10px 30px -18px rgba(0,0,0,.9);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.02em;font-weight:700}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+:focus-visible{outline:2.5px solid var(--lime);outline-offset:2px;border-radius:6px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);font-weight:500}
+.hidden{display:none !important}
+
+/* ---------- onboarding ---------- */
+#onboard{position:fixed;inset:0;z-index:60;background:var(--paper);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);overflow:auto}
+.ob-art{position:relative;overflow:hidden;background:#0F3B2E;color:#EDF9CE;padding:44px 40px;display:flex;flex-direction:column;justify-content:space-between;min-height:100%;gap:24px}
+.radar{position:absolute;width:min(760px,120%);aspect-ratio:1;left:50%;top:52%;transform:translate(-50%,-50%);opacity:.55;pointer-events:none}
+.radar .rings{position:absolute;inset:0;border-radius:50%;
+  background:
+   radial-gradient(circle, transparent 0 17%, rgba(199,240,74,.22) 17% 17.25%, transparent 17.25% 100%),
+   radial-gradient(circle, transparent 0 33%, rgba(199,240,74,.18) 33% 33.2%, transparent 33.2% 100%),
+   radial-gradient(circle, transparent 0 49%, rgba(199,240,74,.14) 49% 49.18%, transparent 49.18% 100%),
+   radial-gradient(circle, transparent 0 65%, rgba(199,240,74,.10) 65% 65.16%, transparent 65.16% 100%);}
+.radar .sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg, rgba(199,240,74,.42), rgba(199,240,74,0) 62deg, rgba(199,240,74,0) 360deg);animation:spin 7s linear infinite}
+.radar .blip{position:absolute;width:9px;height:9px;border-radius:50%;background:#C7F04A;box-shadow:0 0 0 5px rgba(199,240,74,.16)}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.radar .sweep{animation:none;background:conic-gradient(from 300deg, rgba(199,240,74,.3), rgba(199,240,74,0) 62deg, rgba(199,240,74,0) 360deg)}}
+.ob-art .brandline{position:relative;font-family:var(--f-display);font-size:clamp(30px,4.2vw,46px);line-height:1.02;font-weight:800;letter-spacing:-.035em;max-width:11ch}
+.ob-art .brandline em{font-style:normal;color:#C7F04A}
+.ob-art .pitch{position:relative;max-width:34ch;color:#C6DCBC;font-size:15px}
+.ob-art .stat-row{position:relative;display:flex;gap:26px;flex-wrap:wrap}
+.ob-art .stat b{display:block;font-family:var(--f-mono);font-size:22px;color:#C7F04A;font-weight:700}
+.ob-art .stat span{font-size:12px;color:#A9C4A0}
+.ob-form{padding:clamp(28px,4vw,56px);display:flex;flex-direction:column;gap:22px;max-width:660px;width:100%}
+.steps{display:flex;gap:6px}
+.steps i{height:4px;flex:1;border-radius:99px;background:var(--line);transition:background .3s}
+.steps i.on{background:var(--lime-fill)}
+.ob-h{font-size:clamp(24px,3vw,32px);line-height:1.08}
+.ob-sub{color:var(--ink-2);margin-top:6px;max-width:52ch}
+.field{display:flex;flex-direction:column;gap:7px}
+.field > label{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.inp,select.inp{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;width:100%;color:var(--ink)}
+.inp::placeholder{color:var(--ink-3)}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 18px) 51%,calc(100% - 13px) 51%;background-size:5px 5px,5px 5px;background-repeat:no-repeat;padding-right:36px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:7px 13px;font-size:13px;font-weight:500;color:var(--ink-2);transition:.15s}
+.chip:hover{border-color:var(--ink-3)}
+.chip[aria-pressed="true"]{background:var(--lime-wash);border-color:var(--lime);color:var(--lime);font-weight:600}
+.ob-nav{display:flex;gap:10px;align-items:center;margin-top:auto;padding-top:8px}
+.btn{border:1.5px solid transparent;border-radius:10px;padding:11px 18px;font-weight:600;font-size:14px;background:var(--btn-bg);color:var(--btn-fg);transition:.15s}
+.btn:hover{transform:translateY(-1px)}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink-2)}
+.btn.ghost:hover{border-color:var(--ink-3);color:var(--ink)}
+.btn[disabled]{opacity:.4;pointer-events:none}
+.count-hint{margin-left:auto;font-size:12px;color:var(--ink-3);font-family:var(--f-mono)}
+@media (max-width:880px){
+  #onboard{grid-template-columns:1fr}
+  .ob-art{min-height:210px;padding:26px}
+  .ob-art .pitch,.ob-art .stat-row{display:none}
+  .ob-form{max-width:none}
+}
+
+/* ---------- app shell ---------- */
+#app{display:grid;grid-template-columns:252px minmax(0,1fr);min-height:100vh}
+.rail{border-right:1px solid var(--line);background:var(--surface);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:18px;padding:20px 16px;overflow:auto}
+.brand{display:flex;align-items:center;gap:9px;font-family:var(--f-display);font-weight:800;letter-spacing:-.03em;font-size:18px}
+.brand .dot{width:22px;height:22px;border-radius:50%;background:var(--pine);position:relative;flex:none;display:grid;place-items:center}
+.brand .dot::after{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime-fill)}
+:root[data-theme="dark"] .brand .dot{background:#1B2E23}
+nav.tabs{display:flex;flex-direction:column;gap:2px}
+.tab{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:9px;padding:9px 11px;color:var(--ink-2);font-weight:500;font-size:14px}
+.tab:hover{background:var(--sunk);color:var(--ink)}
+.tab[aria-current="true"]{background:var(--pine-soft);color:var(--pine);font-weight:600}
+.tab .k{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--ink-3);background:var(--sunk);border-radius:6px;padding:1px 6px}
+.tab[aria-current="true"] .k{background:var(--surface);color:var(--pine)}
+.tab svg{width:17px;height:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.rail-card{border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--sunk);display:flex;flex-direction:column;gap:8px}
+.rail-card h4{font-size:14px}
+.rail-card .meta{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.tagline{display:flex;flex-wrap:wrap;gap:4px}
+.minitag{font-size:10.5px;font-family:var(--f-mono);background:var(--surface);border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink-2)}
+.rail-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.linkbtn{background:none;border:0;padding:0;text-align:left;font-size:12.5px;color:var(--ink-3);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.linkbtn:hover{color:var(--ink)}
+
+main{min-width:0;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-bottom:1px solid var(--line);padding:16px clamp(16px,3vw,34px) 0}
+.topbar-row{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.page-h{font-size:clamp(21px,2.4vw,27px);line-height:1.1}
+.page-sub{color:var(--ink-2);font-size:13.5px;margin-top:3px}
+.search{margin-left:auto;position:relative;min-width:210px;flex:0 1 300px}
+.search input{padding-left:34px}
+.search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:15px;height:15px;stroke:var(--ink-3);fill:none;stroke-width:1.9;stroke-linecap:round}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:14px 0 13px}
+select.fsel-in{appearance:none;background-color:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:7px 30px 7px 11px;font-size:13px;font-weight:500;color:var(--ink-2);cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 15px) 53%,calc(100% - 11px) 53%;background-size:4.5px 4.5px,4.5px 4.5px;background-repeat:no-repeat}
+select.fsel-in.active{border-color:var(--lime);color:var(--lime);background-color:var(--lime-wash);font-weight:600}
+.typechips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
+.tchip{white-space:nowrap;border:1.5px solid var(--line);background:var(--surface);border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.tchip[aria-pressed="true"]{background:var(--pine);color:#EDF9CE;border-color:var(--pine)}
+:root[data-theme="dark"] .tchip[aria-pressed="true"]{color:#0B1310}
+.fdivide{width:1px;height:22px;background:var(--line)}
+.clearf{font-size:12.5px;color:var(--apricot);background:none;border:0;font-weight:600}
+.content{padding:20px clamp(16px,3vw,34px) 70px;display:flex;flex-direction:column;gap:14px}
+.resultline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;color:var(--ink-3);font-size:12.5px}
+.resultline b{color:var(--ink);font-family:var(--f-mono);font-size:13px}
+
+/* ---------- opportunity card ---------- */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:18px;box-shadow:var(--shadow);transition:.18s}
+.card:hover{border-color:var(--ink-3);transform:translateY(-1px)}
+.ring{position:relative;width:64px;height:64px}
+.ring svg{transform:rotate(-90deg)}
+.ring .val{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-mono);font-weight:700;font-size:15px;line-height:1;text-align:center}
+.ring .val small{font-size:8.5px;font-weight:500;color:var(--ink-3);display:block;letter-spacing:.06em}
+.card-main{display:flex;flex-direction:column;gap:9px;min-width:0}
+.card-title{font-size:17.5px;line-height:1.2}
+.card-org{font-size:13px;color:var(--ink-2);margin-top:2px}
+.card-org b{font-weight:600;color:var(--ink)}
+.badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.badge{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;font-weight:500;border-radius:6px;padding:3px 7px;border:1px solid var(--line);color:var(--ink-2);background:var(--sunk);white-space:nowrap}
+.badge.type{background:var(--pine-soft);border-color:transparent;color:var(--pine);font-weight:700}
+.badge.paid{background:var(--lime-wash);border-color:transparent;color:var(--lime);font-weight:700}
+.badge.due{background:var(--apricot-wash);border-color:transparent;color:var(--apricot);font-weight:700}
+.badge.due.hot{background:var(--urgent-wash);color:var(--urgent)}
+.card-desc{font-size:13.5px;color:var(--ink-2);max-width:74ch}
+.why{border-left:2.5px solid var(--lime-fill);background:var(--lime-wash);border-radius:0 9px 9px 0;padding:9px 12px;font-size:13px;color:var(--ink);max-width:82ch}
+.why .lbl{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--lime);font-weight:700;display:block;margin-bottom:2px}
+.gap{border-left:2.5px solid var(--apricot);background:var(--apricot-wash);border-radius:0 9px 9px 0;padding:9px 12px;font-size:13px;max-width:82ch}
+.gap .lbl{font-family:var(--f-mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--apricot);font-weight:700;display:block;margin-bottom:2px}
+.gap ul{margin:4px 0 0;padding-left:17px;color:var(--ink-2)}
+.gap li{margin-bottom:2px}
+.gap li b{color:var(--ink);font-weight:600}
+.factrow{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--ink-2)}
+.fact{display:flex;gap:6px;align-items:center}
+.fact svg{width:14px;height:14px;stroke:var(--ink-3);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px}
+.apply{display:inline-flex;align-items:center;gap:7px;background:var(--btn-bg);color:var(--btn-fg);border-radius:9px;padding:8px 15px;font-weight:600;font-size:13.5px;text-decoration:none;border:1.5px solid transparent;transition:.15s}
+.apply:hover{transform:translateY(-1px)}
+.apply svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.iconbtn{border:1.5px solid var(--line);background:var(--surface);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:600;color:var(--ink-2);display:inline-flex;gap:7px;align-items:center}
+.iconbtn:hover{border-color:var(--ink-3);color:var(--ink)}
+.iconbtn svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round}
+.iconbtn[aria-pressed="true"]{background:var(--pine-soft);border-color:transparent;color:var(--pine)}
+.iconbtn[aria-pressed="true"] svg{fill:currentColor}
+.srcnote{font-size:11.5px;color:var(--ink-3);font-family:var(--f-mono);margin-left:auto}
+@media (max-width:640px){
+  .card{grid-template-columns:1fr;gap:12px}
+  .ring,.ring svg{width:52px;height:52px}
+  .srcnote{margin-left:0;width:100%}
+}
+
+/* ---------- dashboard ---------- */
+.dash{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:14px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:16px 17px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.panel-h{display:flex;align-items:baseline;gap:9px}
+.panel-h h3{font-size:15.5px}
+.panel-h .n{margin-left:auto;font-family:var(--f-mono);font-size:12px;color:var(--ink-3)}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat-tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 15px;display:flex;flex-direction:column;gap:3px;box-shadow:var(--shadow)}
+.stat-tile .num{font-family:var(--f-display);font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat-tile .lbl{font-size:12.5px;color:var(--ink-2)}
+.stat-tile.accent{background:var(--pine);color:#EDF9CE;border-color:transparent}
+.stat-tile.accent .num{color:var(--lime-fill)}
+.stat-tile.accent .lbl{color:#B7CFAD}
+:root[data-theme="dark"] .stat-tile.accent{background:#17271F}
+:root[data-theme="dark"] .stat-tile.accent .lbl{color:var(--ink-2)}
+.dl-list{display:flex;flex-direction:column}
+.dl{display:flex;align-items:center;gap:11px;padding:9px 0;border-bottom:1px dashed var(--line-soft);text-align:left;background:none;border-left:0;border-right:0;border-top:0;width:100%}
+.dl:last-child{border-bottom:0}
+.dl:hover .dl-t{color:var(--lime)}
+.dl-bar{width:3px;align-self:stretch;border-radius:99px;background:var(--line);flex:none}
+.dl-bar.hot{background:var(--urgent)}
+.dl-bar.soon{background:var(--apricot)}
+.dl-bar.ok{background:var(--lime-fill)}
+.dl-t{font-weight:600;font-size:13.5px;line-height:1.25;display:block}
+.dl-m{font-size:12px;color:var(--ink-3);margin-top:2px}
+.dl-when{margin-left:auto;text-align:right;flex:none}
+.dl-when b{font-family:var(--f-mono);font-size:14px;display:block;line-height:1}
+.dl-when span{font-size:10.5px;color:var(--ink-3);font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em}
+.levelup{display:flex;flex-direction:column;gap:10px}
+.lu{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start}
+.lu .pct{font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--apricot);background:var(--apricot-wash);border-radius:6px;padding:3px 6px;white-space:nowrap}
+.lu b{font-size:13.5px;display:block}
+.lu p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.empty{border:1.5px dashed var(--line);border-radius:var(--radius);padding:34px 22px;text-align:center;color:var(--ink-2);display:flex;flex-direction:column;gap:8px;align-items:center}
+.empty h3{font-size:17px;color:var(--ink)}
+.empty p{margin:0;max-width:44ch;font-size:13.5px}
+
+/* ---------- sources ---------- */
+.srclist{display:flex;flex-direction:column;gap:9px}
+.src{display:grid;grid-template-columns:auto 1fr auto;gap:11px;align-items:center;border:1px solid var(--line);border-radius:11px;padding:11px 13px;background:var(--surface)}
+.src .pip{width:8px;height:8px;border-radius:50%;background:var(--lime-fill);box-shadow:0 0 0 4px var(--lime-wash)}
+.src .pip.idle{background:var(--ink-3);box-shadow:0 0 0 4px var(--sunk)}
+.src b{font-size:13.5px;display:block}
+.src p{margin:2px 0 0;font-size:12.5px;color:var(--ink-2)}
+.src .state{font-family:var(--f-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-3);white-space:nowrap}
+.src .state.live{color:var(--lime)}
+.codebox{background:var(--sunk);border:1px solid var(--line);border-radius:11px;padding:13px 15px;overflow-x:auto;font-family:var(--f-mono);font-size:12px;line-height:1.65;color:var(--ink-2);white-space:pre}
+.codebox .k{color:var(--lime);font-weight:700}
+.codebox .c{color:var(--ink-3)}
+.prose{font-size:13.5px;color:var(--ink-2);max-width:70ch;line-height:1.6}
+.prose strong{color:var(--ink)}
+
+.notice{display:flex;gap:9px;align-items:flex-start;background:var(--surface-2);border:1px solid var(--line);border-radius:11px;padding:10px 13px;font-size:12.5px;color:var(--ink-2);max-width:80ch}
+.notice b{color:var(--ink)}
+.notice svg{width:15px;height:15px;flex:none;margin-top:1px;stroke:var(--apricot);fill:none;stroke-width:1.8;stroke-linecap:round}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(120%);background:var(--pine);color:#EDF9CE;border-radius:10px;padding:10px 17px;font-size:13.5px;font-weight:600;z-index:80;transition:transform .28s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 12px 30px -14px rgba(0,0,0,.6)}
+:root[data-theme="dark"] .toast{background:#C7F04A;color:#0B1310}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+@media (max-width:900px){
+  #app{grid-template-columns:1fr}
+  .rail{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);flex-direction:row;align-items:center;gap:12px;overflow-x:auto;padding:12px 16px}
+  nav.tabs{flex-direction:row;gap:4px}
+  .tab .k,.rail-card,.rail-foot .linkbtn:nth-child(n+2){display:none}
+  .rail-foot{margin-top:0;margin-left:auto}
+  .search{margin-left:0;flex:1 1 100%}
+}
+</style>
+
+<!-- ===================== ONBOARDING ===================== -->
+<section id="onboard" aria-label="Set up your radar">
+  <aside class="ob-art">
+    <div class="radar" aria-hidden="true">
+      <div class="rings"></div><div class="sweep"></div>
+      <span class="blip" style="left:63%;top:38%"></span>
+      <span class="blip" style="left:34%;top:57%"></span>
+      <span class="blip" style="left:52%;top:71%"></span>
+      <span class="blip" style="left:71%;top:60%"></span>
+      <span class="blip" style="left:44%;top:29%"></span>
+    </div>
+    <div class="brandline">One radar for <em>every</em> opportunity.</div>
+    <p class="pitch">Internships, hackathons, scholarships, fellowships and workshops scattered across a hundred sites and college groups &mdash; ranked against your profile, in one feed.</p>
+    <div class="stat-row">
+      <div class="stat"><b id="obCount">30</b><span>curated opportunities</span></div>
+      <div class="stat"><b>8</b><span>opportunity types</span></div>
+      <div class="stat"><b>60s</b><span>to set up</span></div>
+    </div>
+  </aside>
+
+  <form class="ob-form" id="obForm" autocomplete="off">
+    <div class="steps" aria-hidden="true">
+      <i class="on"></i><i></i><i></i><i></i>
+    </div>
+
+    <!-- step 1 -->
+    <div class="ob-step" data-step="1">
+      <div>
+        <h1 class="ob-h">First, what are you studying?</h1>
+        <p class="ob-sub">This sets your baseline eligibility &mdash; year of study decides half of what you can actually apply to.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px;margin-top:22px">
+        <div class="field">
+          <label for="obName">Your name <span style="color:var(--ink-3);font-weight:400">(optional)</span></label>
+          <input class="inp" id="obName" placeholder="e.g. Ananya">
+        </div>
+        <div class="field">
+          <label for="obCourse">Degree or course</label>
+          <input class="inp" id="obCourse" placeholder="e.g. B.Sc. Life Sciences" required>
+        </div>
+        <div class="field">
+          <label for="obDiscipline">Broad discipline</label>
+          <select class="inp" id="obDiscipline"></select>
+        </div>
+        <div class="field">
+          <label for="obYear">Year of study</label>
+          <select class="inp" id="obYear">
+            <option value="1">First year</option>
+            <option value="2">Second year</option>
+            <option value="3">Third year</option>
+            <option value="4">Final year</option>
+            <option value="5">Postgraduate</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- step 2 -->
+    <div class="ob-step hidden" data-step="2">
+      <div>
+        <h1 class="ob-h">What can you already do?</h1>
+        <p class="ob-sub">Be honest rather than ambitious &mdash; the radar uses the gap between these and each listing to tell you what to learn next.</p>
+      </div>
+      <div class="field" style="margin-top:22px">
+        <label>Skills you have</label>
+        <div class="chips" id="obSkills"></div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label for="obSkillAdd">Something else? Add it</label>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="obSkillAdd" placeholder="e.g. Tissue culture">
+          <button type="button" class="btn ghost" id="obSkillAddBtn">Add</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- step 3 -->
+    <div class="ob-step hidden" data-step="3">
+      <div>
+        <h1 class="ob-h">What do you want to explore?</h1>
+        <p class="ob-sub">Pick the fields you would be excited to spend a summer on. They do not have to match your degree &mdash; that is rather the point.</p>
+      </div>
+      <div class="field" style="margin-top:22px">
+        <label>Fields and interests</label>
+        <div class="chips" id="obFields"></div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Types of opportunity you care about most</label>
+        <div class="chips" id="obTypes"></div>
+      </div>
+    </div>
+
+    <!-- step 4 -->
+    <div class="ob-step hidden" data-step="4">
+      <div>
+        <h1 class="ob-h">Where can you actually go?</h1>
+        <p class="ob-sub">Travel and money are real constraints. Tell the radar yours and it stops showing you things you would never take.</p>
+      </div>
+      <div class="field" style="margin-top:22px">
+        <label>Preferred cities</label>
+        <div class="chips" id="obCities"></div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label for="obCityAdd">Another city</label>
+        <div style="display:flex;gap:8px">
+          <input class="inp" id="obCityAdd" placeholder="e.g. Kochi">
+          <button type="button" class="btn ghost" id="obCityAddBtn">Add</button>
+        </div>
+      </div>
+      <div class="field" style="margin-top:16px">
+        <label>Also show me</label>
+        <div class="chips" id="obPrefs"></div>
+      </div>
+    </div>
+
+    <div class="ob-nav">
+      <button type="button" class="btn ghost hidden" id="obBack">Back</button>
+      <button type="button" class="btn" id="obNext">Continue</button>
+      <span class="count-hint" id="obHint">Step 1 of 4</span>
+    </div>
+  </form>
+</section>
+
+<!-- ===================== APP ===================== -->
+<div id="app" class="hidden">
+  <aside class="rail">
+    <div class="brand"><span class="dot"></span>Opportunity Radar</div>
+    <nav class="tabs" id="tabs" aria-label="Sections">
+      <button class="tab" data-view="feed" aria-current="true">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+        Radar<span class="k" id="kFeed">0</span>
+      </button>
+      <button class="tab" data-view="dash">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="8.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="5" rx="2"/><rect x="3" y="14.5" width="7.5" height="6.5" rx="2"/><rect x="13.5" y="11" width="7.5" height="10" rx="2"/></svg>
+        Dashboard
+      </button>
+      <button class="tab" data-view="saved">
+        <svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/></svg>
+        Saved<span class="k" id="kSaved">0</span>
+      </button>
+      <button class="tab" data-view="sources">
+        <svg viewBox="0 0 24 24"><path d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3z"/><path d="M4 7v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg>
+        Sources
+      </button>
+    </nav>
+
+    <div class="rail-card" id="railProfile"></div>
+
+    <div class="rail-foot">
+      <button class="linkbtn" id="editProfile">Edit my profile</button>
+      <button class="linkbtn" id="themeToggle">Switch theme</button>
+      <button class="linkbtn" id="resetAll">Reset everything</button>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div class="topbar-row">
+        <div>
+          <h1 class="page-h" id="pageH">Your radar</h1>
+          <p class="page-sub" id="pageSub"></p>
+        </div>
+        <div class="search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+          <input class="inp" id="q" placeholder="Search titles, orgs, skills&hellip;" aria-label="Search opportunities">
+        </div>
+      </div>
+      <div class="filters" id="filterBar">
+        <div class="typechips" id="typeChips"></div>
+        <span class="fdivide"></span>
+        <select class="fsel-in" id="fField" aria-label="Field"></select>
+        <select class="fsel-in" id="fLoc" aria-label="Location"></select>
+        <select class="fsel-in" id="fMode" aria-label="Remote or in person">
+          <option value="">Anywhere</option><option value="remote">Remote only</option><option value="onsite">In person only</option>
+        </select>
+        <select class="fsel-in" id="fPay" aria-label="Paid or unpaid">
+          <option value="">Paid &amp; unpaid</option><option value="paid">Paid / funded</option><option value="unpaid">Unpaid</option>
+        </select>
+        <select class="fsel-in" id="fDue" aria-label="Deadline">
+          <option value="">Any deadline</option><option value="7">Next 7 days</option><option value="30">Next 30 days</option><option value="90">Next 3 months</option>
+        </select>
+        <select class="fsel-in" id="fSort" aria-label="Sort">
+          <option value="match">Best match</option><option value="deadline">Closing soonest</option><option value="new">Recently added</option>
+        </select>
+        <button class="clearf hidden" id="clearF">Clear filters</button>
+      </div>
+    </header>
+    <div class="content" id="content"></div>
+  </main>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =========================================================================
+   Opportunity Radar — prototype
+   Data layer is deliberately source-agnostic: every listing is a normalised
+   record produced by an adapter in SOURCES. Swapping the sample adapter for a
+   permitted API / RSS feed means writing one more adapter, nothing else.
+   ========================================================================= */
+
+const FIELDS = ["AI & Data","Software & Web","Open Source","Life Sciences & Biotech","Health & Medicine",
+  "Climate & Sustainability","Physics & Space","Robotics & Hardware","Business & Entrepreneurship",
+  "Design & Creative","Social Impact","Policy & Law","Finance & Economics","Writing & Media"];
+
+const TYPES = ["Internship","Hackathon","Competition","Scholarship","Fellowship","Research","Workshop","Volunteering"];
+
+const SKILLS = ["Python","Machine Learning","Data Analysis","SQL","Web Development","JavaScript","C++",
+  "Git & Open Source","Cloud & DevOps","Statistics","Research Writing","Lab Techniques","Molecular Biology",
+  "Field Work","GIS & Mapping","Electronics","CAD & Prototyping","UI/UX Design","Figma","Video & Content",
+  "Public Speaking","Business Modelling","Pitching","Financial Modelling","Teamwork & Leadership"];
+
+const CITIES = ["Bengaluru","Delhi NCR","Mumbai","Hyderabad","Chennai","Pune","Kolkata","Ahmedabad","Jaipur","Bhubaneswar","Kochi","Chandigarh"];
+
+const DISCIPLINES = ["Life Sciences / Biology","Computer Science / IT","Engineering (other)",
+  "Physics / Chemistry / Maths","Medicine & Health","Environmental Science","Commerce / Business",
+  "Economics / Finance","Design / Architecture","Humanities / Social Sciences","Law","Media & Communication"];
+
+/* what to tell a student who is missing a skill */
+const LEARN = {
+  "Python":"Work through a 20-hour intro course and rebuild one thing you already did by hand as a script.",
+  "Machine Learning":"Finish one end-to-end project — data in, model out, results written up — before touching theory.",
+  "Data Analysis":"Take any public dataset in your field and publish three charts with a paragraph each.",
+  "SQL":"Learn joins and GROUP BY on a free practice site; it takes a weekend and unlocks most data roles.",
+  "Web Development":"Ship one small site with real content and put it on a free host.",
+  "JavaScript":"Add interactivity to a page you have already built rather than starting a tutorial project.",
+  "C++":"Solve 40 problems on a judge site; competitive listings check speed, not syntax.",
+  "Git & Open Source":"Make three small pull requests — docs and typo fixes count and get you into the contributor list.",
+  "Cloud & DevOps":"Deploy one project on a free tier and write down every step you got stuck on.",
+  "Statistics":"Cover t-tests, p-values and confidence intervals — enough to defend a result in an interview.",
+  "Research Writing":"Write a 500-word abstract of a paper you like, then get a professor to tear it apart.",
+  "Lab Techniques":"Ask a senior for bench time on PCR, culture or microscopy and log every protocol you run.",
+  "Molecular Biology":"Pair a core textbook chapter with a virtual lab simulation for the techniques you cannot access.",
+  "Field Work":"Join one weekend survey with a local conservation or citizen-science group.",
+  "GIS & Mapping":"Do a free QGIS tutorial and map something on your own campus.",
+  "Electronics":"Build two Arduino projects that solve an actual annoyance in your hostel.",
+  "CAD & Prototyping":"Model three real objects in Fusion or FreeCAD and print or laser-cut one.",
+  "UI/UX Design":"Redesign one screen of an app you dislike and write the reasoning beside it.",
+  "Figma":"Rebuild an existing product page pixel-for-pixel — fastest way to learn the tool.",
+  "Video & Content":"Publish four short pieces on your field; consistency beats production value.",
+  "Public Speaking":"Present at a club or department seminar once this term. Once is enough to stop being terrifying.",
+  "Business Modelling":"Fill a lean canvas for an idea and pressure-test the revenue line with ten real people.",
+  "Pitching":"Cut your idea to a 90-second version and deliver it to someone outside your field.",
+  "Financial Modelling":"Build a three-statement model for one listed company from its annual report.",
+  "Teamwork & Leadership":"Lead one small project end to end — a club event counts — and own the outcome."
+};
+
+/* ---- curated sample listings -----------------------------------------
+   dueIn / addedAgo are day offsets from load, so the prototype never goes
+   stale. Deadlines are ILLUSTRATIVE — always confirm on the source page. */
+const SAMPLE = [
+ {id:"gsoc",title:"Google Summer of Code 2026",org:"Google Open Source",type:"Internship",
+  fields:["Open Source","Software & Web"],loc:"Remote",cities:[],remote:1,abroad:0,paid:1,stipend:"USD 1,500–3,300",
+  dueIn:26,addedAgo:2,years:[1,2,3,4,5],disc:null,need:["Git & Open Source"],nice:["Python","JavaScript","C++"],beginner:1,
+  elig:"Any student 18+ new to the organisation; no prior open-source record required.",
+  desc:"A 12-week paid contribution project with an open-source organisation, mentored by a maintainer.",
+  url:"https://summerofcode.withgoogle.com/",src:"Programme site"},
+
+ {id:"outreachy",title:"Outreachy Internships",org:"Software Freedom Conservancy",type:"Internship",
+  fields:["Open Source","Software & Web"],loc:"Remote",cities:[],remote:1,abroad:0,paid:1,stipend:"USD 7,000",
+  dueIn:41,addedAgo:5,years:[1,2,3,4,5],disc:null,need:["Git & Open Source"],nice:["Python","Web Development"],beginner:1,
+  elig:"Open to people subject to under-representation or systemic bias in tech in their region.",
+  desc:"Three months of paid, remote, mentored work on free software — the contribution period doubles as the application.",
+  url:"https://www.outreachy.org/",src:"Programme site"},
+
+ {id:"sih",title:"Smart India Hackathon",org:"Ministry of Education, AICTE",type:"Hackathon",
+  fields:["Software & Web","AI & Data","Robotics & Hardware"],loc:"Nodal centres across India",cities:["Delhi NCR","Bengaluru","Pune","Chennai","Hyderabad"],remote:0,abroad:0,paid:0,stipend:"₹1,00,000 prize per winning team",
+  dueIn:12,addedAgo:1,years:[1,2,3,4],disc:null,need:["Teamwork & Leadership"],nice:["Python","Web Development","Electronics"],beginner:1,
+  elig:"Teams of six from a single recognised institute; at least one member of a different gender.",
+  desc:"India's largest hackathon — teams solve problem statements submitted by ministries and industry over 36 hours.",
+  url:"https://sih.gov.in/",src:"Government portal"},
+
+ {id:"gdg",title:"Solution Challenge",org:"Google Developer Groups on Campus",type:"Hackathon",
+  fields:["Software & Web","Social Impact","AI & Data"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Prizes and mentoring",
+  dueIn:37,addedAgo:6,years:[1,2,3,4,5],disc:null,need:[],nice:["Web Development","Python","UI/UX Design"],beginner:1,
+  elig:"Teams of 1–4 students; build against any UN Sustainable Development Goal.",
+  desc:"Build an app for a UN Sustainable Development Goal using Google technology, judged globally.",
+  url:"https://developers.google.com/community",src:"Programme site"},
+
+ {id:"spaceapps",title:"NASA International Space Apps Challenge",org:"NASA",type:"Hackathon",
+  fields:["Physics & Space","AI & Data","Climate & Sustainability"],loc:"Local hubs worldwide + virtual",cities:["Bengaluru","Mumbai","Delhi NCR","Kolkata"],remote:1,abroad:0,paid:0,stipend:"Global nomination, no cash",
+  dueIn:42,addedAgo:9,years:[1,2,3,4,5],disc:null,need:["Teamwork & Leadership"],nice:["Python","Data Analysis","UI/UX Design"],beginner:1,
+  elig:"Open to everyone including non-coders — design, storytelling and science roles are explicitly wanted.",
+  desc:"A 48-hour hackathon on open NASA and partner-agency data, run simultaneously at hundreds of local hubs.",
+  url:"https://www.spaceappschallenge.org/",src:"Programme site"},
+
+ {id:"mitacs",title:"Globalink Research Internship",org:"Mitacs, Canada",type:"Research",
+  fields:["AI & Data","Life Sciences & Biotech","Physics & Space"],loc:"Canadian universities",cities:[],remote:0,abroad:1,paid:1,stipend:"Funded — travel, visa, accommodation",
+  dueIn:55,addedAgo:11,years:[2,3],disc:null,need:["Research Writing"],nice:["Python","Lab Techniques","Statistics"],beginner:0,
+  elig:"Penultimate or antepenultimate year undergraduates with a strong academic record.",
+  desc:"A 12-week summer research placement in a Canadian university lab, fully funded, chosen from posted projects.",
+  url:"https://www.mitacs.ca/",src:"Programme site"},
+
+ {id:"khorana",title:"Khorana Program for Scholars",org:"IUSSTF & Univ. of Wisconsin–Madison",type:"Fellowship",
+  fields:["Life Sciences & Biotech","Health & Medicine"],loc:"United States",cities:[],remote:0,abroad:1,paid:1,stipend:"Stipend + travel funded",
+  dueIn:68,addedAgo:14,years:[2,3],disc:["Life Sciences / Biology","Physics / Chemistry / Maths","Medicine & Health"],
+  need:["Lab Techniques","Research Writing"],nice:["Molecular Biology","Statistics"],beginner:0,
+  elig:"Indian students in the 2nd or 3rd year of a bachelor's degree in biology, chemistry or allied sciences.",
+  desc:"A summer in a US laboratory in biotechnology and life sciences, with mentorship and full funding.",
+  url:"https://www.iusstf.org/",src:"Programme site"},
+
+ {id:"amgen",title:"Amgen Scholars Summer Research",org:"Amgen Foundation",type:"Research",
+  fields:["Life Sciences & Biotech","Health & Medicine"],loc:"Host universities, US / Europe / Japan",cities:[],remote:0,abroad:1,paid:1,stipend:"Stipend, housing and travel",
+  dueIn:74,addedAgo:16,years:[2,3],disc:["Life Sciences / Biology","Medicine & Health","Physics / Chemistry / Maths"],
+  need:["Lab Techniques"],nice:["Molecular Biology","Statistics","Research Writing"],beginner:0,
+  elig:"Undergraduates with at least one term remaining after the programme; institution-specific citizenship rules apply.",
+  desc:"Eight to ten weeks of hands-on biotech research at a leading host university, plus a scientific symposium.",
+  url:"https://amgenscholars.com/",src:"Programme site"},
+
+ {id:"igem",title:"iGEM Grand Jamboree",org:"iGEM Foundation",type:"Competition",
+  fields:["Life Sciences & Biotech","Social Impact"],loc:"Team build + jamboree in Paris",cities:[],remote:0,abroad:1,paid:0,stipend:"Team registration fee; sponsorship common",
+  dueIn:47,addedAgo:4,years:[1,2,3,4,5],disc:null,need:["Teamwork & Leadership"],nice:["Molecular Biology","Lab Techniques","Public Speaking"],beginner:1,
+  elig:"Undergraduate teams from any discipline — wet lab, software, policy and design roles all count.",
+  desc:"Build a synthetic biology project over a summer with your college team and present it at the world jamboree.",
+  url:"https://igem.org/",src:"Programme site"},
+
+ {id:"icmr",title:"Short Term Studentship (STS)",org:"Indian Council of Medical Research",type:"Research",
+  fields:["Health & Medicine","Life Sciences & Biotech"],loc:"Your own institution, India",cities:["Delhi NCR","Mumbai","Chennai","Kolkata","Pune","Bengaluru","Hyderabad"],remote:0,abroad:0,paid:1,stipend:"₹20,000",
+  dueIn:19,addedAgo:3,years:[1,2,3],disc:["Medicine & Health","Life Sciences / Biology"],
+  need:["Research Writing"],nice:["Statistics","Lab Techniques"],beginner:1,
+  elig:"Undergraduate medical and allied-health students; proposal must be signed by a guide at your institute.",
+  desc:"A short biomedical research project done under a faculty guide at your own college, with an ICMR stipend and certificate.",
+  url:"https://www.icmr.gov.in/",src:"Government portal"},
+
+ {id:"srfp",title:"Summer Research Fellowship Programme",org:"Indian Academy of Sciences",type:"Research",
+  fields:["Life Sciences & Biotech","Physics & Space","AI & Data"],loc:"Host institutes across India",cities:["Bengaluru","Delhi NCR","Pune","Kolkata","Chennai","Mumbai"],remote:0,abroad:0,paid:1,stipend:"Stipend + second-class rail fare",
+  dueIn:62,addedAgo:12,years:[2,3,4],disc:null,need:["Research Writing"],nice:["Lab Techniques","Statistics","Python"],beginner:0,
+  elig:"Students in science, engineering or medicine with consistently strong marks; you name preferred guides.",
+  desc:"Two months in the lab of an Academy fellow anywhere in India — the standard route into Indian research.",
+  url:"https://www.ias.ac.in/",src:"Academy portal"},
+
+ {id:"daad",title:"WISE Research Internships in Germany",org:"DAAD",type:"Research",
+  fields:["Physics & Space","Life Sciences & Biotech","Robotics & Hardware"],loc:"German universities",cities:[],remote:0,abroad:1,paid:1,stipend:"€934/month + travel",
+  dueIn:88,addedAgo:19,years:[3,4],disc:null,need:["Research Writing"],nice:["Lab Techniques","Python","Statistics"],beginner:0,
+  elig:"Indian undergraduates in the 3rd or 4th year of a bachelor's degree in natural sciences or engineering.",
+  desc:"A funded summer research internship at a German university, arranged with a host professor.",
+  url:"https://www.daad.de/en/",src:"Programme site"},
+
+ {id:"charpak",title:"Charpak Lab Scholarship",org:"Campus France India",type:"Internship",
+  fields:["Life Sciences & Biotech","AI & Data","Physics & Space"],loc:"French laboratories",cities:[],remote:0,abroad:1,paid:1,stipend:"€700/month + visa waiver",
+  dueIn:64,addedAgo:13,years:[2,3,4],disc:null,need:["Research Writing"],nice:["Lab Techniques","Python"],beginner:0,
+  elig:"Indian students with an internship offer from a French lab lasting two to four months.",
+  desc:"Funding for a research internship in France once a host laboratory has confirmed your placement.",
+  url:"https://www.inde.campusfrance.org/",src:"Programme site"}
+];
+</script>
+<script>
+SAMPLE.push(
+ {id:"inspire",title:"INSPIRE Scholarship (SHE)",org:"Dept. of Science & Technology, India",type:"Scholarship",
+  fields:["Life Sciences & Biotech","Physics & Space"],loc:"India-wide",cities:CITIES.slice(),remote:1,abroad:0,paid:1,stipend:"₹80,000 per year for 5 years",
+  dueIn:34,addedAgo:7,years:[1,2],disc:["Life Sciences / Biology","Physics / Chemistry / Maths","Environmental Science"],
+  need:[],nice:[],beginner:1,
+  elig:"Top 1% in your Class XII board, enrolled in a B.Sc./B.S./Int. M.Sc. in the natural or basic sciences.",
+  desc:"A five-year scholarship for basic-science undergraduates, plus an annual mentorship camp.",
+  url:"https://online-inspire.gov.in/",src:"Government portal"},
+
+ {id:"rfug",title:"Undergraduate Scholarships",org:"Reliance Foundation",type:"Scholarship",
+  fields:["AI & Data","Life Sciences & Biotech","Business & Entrepreneurship","Design & Creative"],loc:"India-wide",cities:CITIES.slice(),remote:1,abroad:0,paid:1,stipend:"Up to ₹2,00,000 total",
+  dueIn:24,addedAgo:8,years:[1],disc:null,need:[],nice:[],beginner:1,
+  elig:"First-year undergraduates with family income under ₹15 lakh; merit and aptitude test based.",
+  desc:"A merit-cum-means scholarship covering the full undergraduate degree for first-year students.",
+  url:"https://www.scholarships.reliancefoundation.org/",src:"Foundation portal"},
+
+ {id:"ugrad",title:"Global UGRAD Exchange Programme",org:"U.S. Dept. of State / World Learning",type:"Scholarship",
+  fields:["Social Impact","Policy & Law","Business & Entrepreneurship"],loc:"United States, one semester",cities:[],remote:0,abroad:1,paid:1,stipend:"Fully funded semester",
+  dueIn:71,addedAgo:15,years:[2,3],disc:null,need:["Public Speaking"],nice:["Teamwork & Leadership","Research Writing"],beginner:1,
+  elig:"Undergraduates with at least one semester left on return; no prior US study experience.",
+  desc:"A fully funded semester at a US university with community service and cultural programming built in.",
+  url:"https://www.worldlearning.org/",src:"Programme site"},
+
+ {id:"erasmus",title:"Erasmus Mundus Joint Masters",org:"European Commission",type:"Scholarship",
+  fields:["AI & Data","Climate & Sustainability","Policy & Law","Life Sciences & Biotech"],loc:"Two or more European universities",cities:[],remote:0,abroad:1,paid:1,stipend:"€1,400/month + tuition + travel",
+  dueIn:96,addedAgo:21,years:[4,5],disc:null,need:["Research Writing"],nice:["Public Speaking"],beginner:0,
+  elig:"Final-year undergraduates or graduates; each course sets its own subject prerequisites.",
+  desc:"A fully funded two-year master's split across European universities, applied for through the course itself.",
+  url:"https://erasmus-plus.ec.europa.eu/",src:"Programme site"},
+
+ {id:"hult",title:"Hult Prize Challenge",org:"Hult Prize Foundation",type:"Competition",
+  fields:["Business & Entrepreneurship","Social Impact"],loc:"Campus rounds, then regional summits",cities:["Delhi NCR","Mumbai","Bengaluru","Hyderabad"],remote:0,abroad:0,paid:0,stipend:"USD 1,000,000 for the winning venture",
+  dueIn:23,addedAgo:5,years:[1,2,3,4,5],disc:null,need:["Pitching"],nice:["Business Modelling","Teamwork & Leadership","Public Speaking"],beginner:1,
+  elig:"Teams of three to four students from any discipline and any year.",
+  desc:"Build a social venture around the year's challenge, pitch it on campus, and climb to the global final.",
+  url:"https://www.hultprize.org/",src:"Programme site"},
+
+ {id:"dyson",title:"James Dyson Award",org:"James Dyson Foundation",type:"Competition",
+  fields:["Design & Creative","Robotics & Hardware","Climate & Sustainability"],loc:"Remote submission",cities:[],remote:1,abroad:0,paid:0,stipend:"£30,000 international prize",
+  dueIn:31,addedAgo:10,years:[3,4,5],disc:["Design / Architecture","Engineering (other)"],
+  need:["CAD & Prototyping"],nice:["UI/UX Design","Electronics"],beginner:0,
+  elig:"Current or recently graduated design and engineering students; entry needs a working prototype.",
+  desc:"An international design award for a prototype that solves a real problem — judged on the engineering, not the render.",
+  url:"https://www.jamesdysonaward.org/",src:"Programme site"},
+
+ {id:"dandad",title:"New Blood Awards",org:"D&AD",type:"Competition",
+  fields:["Design & Creative","Writing & Media"],loc:"Remote submission",cities:[],remote:1,abroad:0,paid:0,stipend:"Portfolio recognition, industry mentoring",
+  dueIn:53,addedAgo:17,years:[1,2,3,4,5],disc:null,need:["UI/UX Design"],nice:["Figma","Video & Content","Public Speaking"],beginner:1,
+  elig:"Any student or new creative; briefs are set by real brands and judged by their teams.",
+  desc:"Answer a live brief from a major brand and get judged by the people who wrote it — the standard student design portfolio piece.",
+  url:"https://www.dandad.org/",src:"Programme site"},
+
+ {id:"unep",title:"Young Champions of the Earth",org:"UN Environment Programme",type:"Competition",
+  fields:["Climate & Sustainability","Social Impact"],loc:"Remote, with a global ceremony",cities:[],remote:1,abroad:0,paid:1,stipend:"USD 50,000 seed funding + mentorship",
+  dueIn:44,addedAgo:6,years:[1,2,3,4,5],disc:null,need:["Public Speaking"],nice:["Pitching","Field Work","Business Modelling"],beginner:1,
+  elig:"Anyone aged 18–30 with an existing environmental idea or early-stage project.",
+  desc:"Seed funding and a year of mentorship for seven young people with environmental solutions.",
+  url:"https://www.unep.org/youngchampions",src:"Programme site"},
+
+ {id:"millennium",title:"Millennium Fellowship",org:"UN Academic Impact & MCN",type:"Fellowship",
+  fields:["Social Impact","Policy & Law"],loc:"Run on your own campus",cities:CITIES.slice(),remote:1,abroad:0,paid:0,stipend:"Unpaid — training and certification",
+  dueIn:15,addedAgo:2,years:[1,2,3,4],disc:null,need:["Teamwork & Leadership"],nice:["Public Speaking","Video & Content"],beginner:1,
+  elig:"Undergraduates who commit to running a social-impact project on campus for one semester.",
+  desc:"A semester-long leadership programme where you run your own social-impact project with UN training behind it.",
+  url:"https://www.millenniumfellows.org/",src:"Programme site"},
+
+ {id:"tfi",title:"Teach For India Fellowship",org:"Teach For India",type:"Fellowship",
+  fields:["Social Impact"],loc:"Seven Indian cities",cities:["Delhi NCR","Mumbai","Pune","Hyderabad","Chennai","Bengaluru","Ahmedabad"],remote:0,abroad:0,paid:1,stipend:"₹22,700/month + housing support",
+  dueIn:39,addedAgo:9,years:[4,5],disc:null,need:["Teamwork & Leadership"],nice:["Public Speaking"],beginner:1,
+  elig:"Final-year students and graduates of any discipline; two-year full-time commitment.",
+  desc:"Two years teaching full-time in an under-resourced classroom, with leadership training alongside.",
+  url:"https://www.teachforindia.org/",src:"Programme site"},
+
+ {id:"yif",title:"Young India Fellowship",org:"Ashoka University",type:"Fellowship",
+  fields:["Policy & Law","Social Impact","Writing & Media"],loc:"Sonipat, Delhi NCR",cities:["Delhi NCR"],remote:0,abroad:0,paid:1,stipend:"Need-based scholarships up to full fees",
+  dueIn:51,addedAgo:18,years:[4,5],disc:null,need:["Research Writing"],nice:["Public Speaking","Teamwork & Leadership"],beginner:0,
+  elig:"Final-year undergraduates and graduates under 28 from any discipline.",
+  desc:"A one-year postgraduate diploma in liberal studies with an experiential learning project for a real client.",
+  url:"https://www.ashoka.edu.in/",src:"University site"},
+
+ {id:"lamp",title:"LAMP Fellowship",org:"PRS Legislative Research",type:"Fellowship",
+  fields:["Policy & Law","Social Impact"],loc:"New Delhi",cities:["Delhi NCR"],remote:0,abroad:0,paid:1,stipend:"₹25,000/month",
+  dueIn:29,addedAgo:11,years:[4,5],disc:null,need:["Research Writing"],nice:["Data Analysis","Public Speaking"],beginner:0,
+  elig:"Graduates under 25 from any discipline; a written test and interview decide selection.",
+  desc:"Eleven months researching for a Member of Parliament — questions, debates and private member's bills.",
+  url:"https://prsindia.org/",src:"Organisation site"},
+
+ {id:"icpc",title:"ICPC Regional Contest",org:"International Collegiate Programming Contest",type:"Competition",
+  fields:["Software & Web"],loc:"Regional sites, India",cities:["Chennai","Kolkata","Pune","Delhi NCR","Ahmedabad"],remote:0,abroad:0,paid:0,stipend:"World-finals qualification",
+  dueIn:28,addedAgo:4,years:[1,2,3,4,5],disc:null,need:["C++"],nice:["Python","Teamwork & Leadership"],beginner:0,
+  elig:"Teams of three from one institute; strict eligibility window on years of enrolment.",
+  desc:"The oldest and most respected team programming contest — five hours, one machine, three people.",
+  url:"https://icpc.global/",src:"Programme site"},
+
+ {id:"xtreme",title:"IEEEXtreme 24-Hour Programming",org:"IEEE",type:"Competition",
+  fields:["Software & Web","AI & Data"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Prizes and conference travel",
+  dueIn:58,addedAgo:20,years:[1,2,3,4,5],disc:null,need:[],nice:["C++","Python","Teamwork & Leadership"],beginner:1,
+  elig:"Teams of up to three IEEE student members with a proctor from your branch.",
+  desc:"A 24-hour global programming marathon you can enter from your own campus lab.",
+  url:"https://ieeextreme.org/",src:"Programme site"},
+
+ {id:"kaggle",title:"Open Machine Learning Competitions",org:"Kaggle",type:"Competition",
+  fields:["AI & Data"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Varies — several carry cash prizes",
+  dueIn:9,addedAgo:1,years:[1,2,3,4,5],disc:null,need:["Python"],nice:["Machine Learning","Data Analysis","Statistics"],beginner:1,
+  elig:"Open to anyone; the Getting Started tier is explicitly built for first-time entrants.",
+  desc:"Rolling public competitions with leaderboards and shared notebooks — the fastest feedback loop in machine learning.",
+  url:"https://www.kaggle.com/competitions",src:"Platform API-ready"},
+
+ {id:"deepracer",title:"DeepRacer Student League",org:"Amazon Web Services",type:"Competition",
+  fields:["AI & Data","Robotics & Hardware"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Scholarships for top finishers",
+  dueIn:21,addedAgo:3,years:[1,2,3,4,5],disc:null,need:[],nice:["Python","Machine Learning"],beginner:1,
+  elig:"Students 16+; includes free monthly compute and a full beginner curriculum.",
+  desc:"Train a reinforcement-learning model to race a virtual car, with the course taught alongside the league.",
+  url:"https://aws.amazon.com/deepracer/student/",src:"Programme site"},
+
+ {id:"mlsa",title:"Microsoft Learn Student Ambassadors",org:"Microsoft",type:"Fellowship",
+  fields:["Software & Web","Design & Creative","Writing & Media"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Certifications, credits, event access",
+  dueIn:17,addedAgo:7,years:[1,2,3,4,5],disc:null,need:["Public Speaking"],nice:["Web Development","Cloud & DevOps","Video & Content"],beginner:1,
+  elig:"Any enrolled student aged 16+ who runs tech events or content for their campus community.",
+  desc:"A student community programme with tiers you climb by running workshops and building in public.",
+  url:"https://mvp.microsoft.com/studentambassadors",src:"Programme site"},
+
+ {id:"iirs",title:"Free Remote Sensing & GIS Courses",org:"IIRS, ISRO",type:"Workshop",
+  fields:["Physics & Space","Climate & Sustainability"],loc:"Remote (live online)",cities:[],remote:1,abroad:0,paid:0,stipend:"Free, with certificate",
+  dueIn:8,addedAgo:2,years:[1,2,3,4,5],disc:null,need:[],nice:["GIS & Mapping","Field Work"],beginner:1,
+  elig:"Open to students and faculty of registered institutions; no prior GIS background needed.",
+  desc:"Live online ISRO courses on remote sensing, GIS and geospatial analysis, run in short cohorts.",
+  url:"https://www.iirs.gov.in/",src:"Government portal"},
+
+ {id:"cfa",title:"CFA Institute Research Challenge",org:"CFA Institute",type:"Competition",
+  fields:["Finance & Economics","Business & Entrepreneurship"],loc:"Local society rounds",cities:["Mumbai","Delhi NCR","Bengaluru","Chennai"],remote:0,abroad:0,paid:0,stipend:"Global final travel",
+  dueIn:49,addedAgo:13,years:[3,4,5],disc:["Commerce / Business","Economics / Finance"],
+  need:["Financial Modelling"],nice:["Data Analysis","Public Speaking"],beginner:0,
+  elig:"University teams of three to five, each mentored by a practising analyst.",
+  desc:"Write and defend a full equity research report on a real listed company before a panel of analysts.",
+  url:"https://www.cfainstitute.org/",src:"Institute site"},
+
+ {id:"wwf",title:"Conservation Internships",org:"WWF India",type:"Internship",
+  fields:["Climate & Sustainability","Life Sciences & Biotech","Social Impact"],loc:"New Delhi and field sites",cities:["Delhi NCR"],remote:0,abroad:0,paid:0,stipend:"Small stipend on some projects",
+  dueIn:33,addedAgo:8,years:[2,3,4,5],disc:["Life Sciences / Biology","Environmental Science","Humanities / Social Sciences"],
+  need:["Field Work"],nice:["GIS & Mapping","Research Writing","Data Analysis"],beginner:0,
+  elig:"Students in environmental science, biology, or social science with a letter from their institution.",
+  desc:"Project-based conservation work spanning field surveys, policy research and community programmes.",
+  url:"https://www.wwfindia.org/",src:"Organisation site"},
+
+ {id:"unv",title:"Online Volunteering Assignments",org:"United Nations Volunteers",type:"Volunteering",
+  fields:["Social Impact","Writing & Media","Climate & Sustainability"],loc:"Remote",cities:[],remote:1,abroad:0,paid:0,stipend:"Unpaid, UN certificate on completion",
+  dueIn:6,addedAgo:1,years:[1,2,3,4,5],disc:null,need:[],nice:["Research Writing","Video & Content","Data Analysis"],beginner:1,
+  elig:"Anyone 18+ with internet access; assignments range from a few hours to a few months.",
+  desc:"Short remote assignments — translation, research, design, data — for UN agencies and partner NGOs.",
+  url:"https://www.onlinevolunteering.org/",src:"UN portal"},
+
+ {id:"formula",title:"Formula Bharat",org:"Formula Bharat",type:"Competition",
+  fields:["Robotics & Hardware","Design & Creative"],loc:"Kari Motor Speedway, Coimbatore",cities:["Chennai","Bengaluru"],remote:0,abroad:0,paid:0,stipend:"Unpaid — sponsorship-funded teams",
+  dueIn:59,addedAgo:22,years:[1,2,3,4,5],disc:["Engineering (other)","Design / Architecture"],
+  need:["CAD & Prototyping"],nice:["Electronics","Teamwork & Leadership"],beginner:0,
+  elig:"Registered college teams building a formula-style car to the season's rulebook.",
+  desc:"Design, build and race a formula-style car — judged on engineering design and cost as much as on track time.",
+  url:"https://www.formulabharat.com/",src:"Programme site"}
+);
+</script>
+<script>
+/* ===================== source registry =====================
+   Every listing in the app is a normalised record. Adding a permitted API,
+   RSS feed or partner export means writing one adapter with a fetch() that
+   returns records in this shape — nothing downstream changes. */
+
+const SOURCES = [
+  {id:"curated", name:"Curated sample set", kind:"Bundled JSON", live:true,
+   note:"Programmes verified by hand for this prototype. Deadlines are illustrative — the Apply button always goes to the official page.",
+   fetch: async () => SAMPLE.map(normalise)},
+  {id:"kaggle", name:"Kaggle Competitions", kind:"Public REST API", live:false,
+   note:"Official API returns open competitions with deadlines and prize data. Needs an API token in the deployment config.", fetch:null},
+  {id:"eu", name:"EU Funding & Tenders Portal", kind:"Open REST API", live:false,
+   note:"Erasmus+, MSCA and youth programme calls. Open data, no key required.", fetch:null},
+  {id:"unv", name:"UN Volunteers Online", kind:"Structured feed", live:false,
+   note:"Remote volunteering assignments. Requires a data-use agreement with UNV.", fetch:null},
+  {id:"campus", name:"Your college notice board", kind:"CSV / Sheets import", live:false,
+   note:"The department mails and WhatsApp forwards that never reach a website. One import endpoint, curated by your placement cell.", fetch:null},
+  {id:"partners", name:"Partner programme feeds", kind:"RSS / Atom", live:false,
+   note:"Foundations and universities that publish an opportunities feed. Polled on a schedule, attributed back to the source.", fetch:null}
+];
+
+/* Canonical record shape. Every adapter must produce exactly this. */
+function normalise(r){
+  return {
+    id:r.id, title:r.title, org:r.org, type:r.type, fields:r.fields,
+    location:r.loc, cities:r.cities||[], remote:!!r.remote, abroad:!!r.abroad,
+    paid:!!r.paid, stipend:r.stipend, deadline:dateFrom(r.dueIn), dueIn:r.dueIn,
+    addedAgo:r.addedAgo, years:r.years, disciplines:r.disc, needSkills:r.need||[],
+    niceSkills:r.nice||[], beginner:!!r.beginner, eligibility:r.elig,
+    summary:r.desc, url:r.url, source:r.src
+  };
+}
+
+/* ===================== time helpers ===================== */
+const DAY = 86400000;
+const TODAY = (() => { const d = new Date(); d.setHours(0,0,0,0); return d; })();
+function dateFrom(days){ return new Date(TODAY.getTime() + days*DAY); }
+function fmtDate(d){ return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const YEAR_WORD = {1:"first-year",2:"second-year",3:"third-year",4:"final-year",5:"postgraduate"};
+const YEAR_NOUN = {1:"1st years",2:"2nd years",3:"3rd years",4:"final years",5:"postgraduates"};
+
+/* ===================== state ===================== */
+const KEY_P = "or.profile.v1", KEY_S = "or.saved.v1", KEY_T = "or.theme.v1";
+let OPPS = [];
+let profile = null;
+let saved = new Set();
+let view = "feed";
+const filters = {types:new Set(), field:"", loc:"", mode:"", pay:"", due:"", sort:"match", q:""};
+
+function load(k, fb){ try{ const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; }catch(e){ return fb; } }
+function save(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+
+/* ===================== the matching engine =====================
+   Transparent, weighted and explainable on purpose: every point a listing
+   scores is attached to a reason the student can read back. */
+
+const MAX_SCORE = 122;
+
+function evaluate(o, p){
+  let s = 0;
+  const reasons = [], missingSkills = [], eligIssues = [], strengthen = [];
+
+  const fieldHits = o.fields.filter(f => p.interests.includes(f));
+  if (fieldHits.length >= 2) s += 30;
+  else if (fieldHits.length === 1) s += 24;
+
+  const haveNeed = o.needSkills.filter(k => p.skills.includes(k));
+  const missNeed = o.needSkills.filter(k => !p.skills.includes(k));
+  s += o.needSkills.length ? 14 * (haveNeed.length / o.needSkills.length) : 10;
+  missNeed.forEach(k => missingSkills.push(k));
+
+  const haveNice = o.niceSkills.filter(k => p.skills.includes(k));
+  s += Math.min(12, haveNice.length * 5);
+  o.niceSkills.filter(k => !p.skills.includes(k)).slice(0,2).forEach(k => strengthen.push(k));
+
+  const yearOk = o.years.includes(p.year);
+  if (yearOk) s += 14;
+  else {
+    const next = o.years.filter(y => y > p.year).sort()[0];
+    eligIssues.push(next
+      ? "Open to " + o.years.map(y => YEAR_NOUN[y]).join(" and ") + " — you become eligible in " + (next - p.year) + " year" + (next - p.year > 1 ? "s" : "") + ". Worth saving now."
+      : "Open to " + o.years.map(y => YEAR_NOUN[y]).join(" and ") + " — this window has passed for your year.");
+  }
+
+  const discOk = !o.disciplines || o.disciplines.includes(p.discipline);
+  if (!o.disciplines) s += 8;
+  else if (discOk) s += 12;
+  else eligIssues.push("Normally goes to " + o.disciplines.join(" / ") + " students. Applying from " + p.discipline + " needs a co-guide or a project that clearly bridges the two.");
+
+  const cityHit = o.cities.filter(c => p.cities.includes(c));
+  if (o.remote && p.remote) s += 14;
+  else if (cityHit.length) s += 14;
+  else if (o.abroad && p.abroad) s += 12;
+  else if (o.remote) s += 6;
+  else if (o.abroad) { s += 2; if (!p.abroad) eligIssues.push("Based abroad — you said you were not looking outside India, so this is here for reference only."); }
+  else s += 3;
+
+  if (p.types.length === 0) s += 5;
+  else if (p.types.includes(o.type)) s += 10;
+
+  if (p.year <= 2 && o.beginner) s += 8;
+  else if (p.year >= 3 && !o.beginner) s += 4;
+  else if (o.beginner) s += 3;
+
+  if (o.paid) s += p.paidOnly ? 4 : 3;
+  else if (p.paidOnly) eligIssues.push("Unpaid — you asked to see funded opportunities first.");
+
+  s += o.dueIn >= 14 ? 4 : o.dueIn >= 5 ? 2 : 1;
+
+  let pct = Math.round((s / MAX_SCORE) * 100 * 1.08);
+  if (!yearOk) pct = Math.min(pct, 46);
+  if (!discOk) pct = Math.min(pct, 62);
+  pct = Math.max(9, Math.min(98, pct));
+
+  /* --- build the explanation --- */
+  if (o.beginner && p.year <= 2) reasons.push("this one explicitly accepts beginners");
+  if (haveNeed.length) reasons.push("it asks for " + haveNeed[0] + ", which you already have");
+  else if (haveNice.length) reasons.push("your " + haveNice[0] + " is directly useful here");
+  if (o.remote && p.remote) reasons.push("it runs fully remote");
+  else if (cityHit.length) reasons.push("it runs in " + cityHit[0]);
+  else if (o.abroad && p.abroad) reasons.push("you said you were open to going abroad");
+  if (o.paid && p.paidOnly) reasons.push("it is funded (" + o.stipend + ")");
+  if (p.types.includes(o.type)) reasons.push("you flagged " + o.type.toLowerCase() + "s as a priority");
+  if (!reasons.length) reasons.push("it is open to students from any discipline");
+
+  const who = "you are a " + YEAR_WORD[p.year] + " " + p.course + " student";
+  const what = fieldHits.length ? " interested in " + fieldHits.slice(0,2).join(" and ") : "";
+  const tail = reasons.slice(0,3);
+  const tailTxt = tail.length > 1 ? tail.slice(0,-1).join(", ") + " and " + tail[tail.length-1] : tail[0];
+  const why = "You match because " + who + what + ", and " + tailTxt + ".";
+
+  return {score:pct, why, missingSkills, strengthen, eligIssues, eligible:yearOk};
+}
+
+function rank(list, p){
+  return list.map(o => Object.assign({}, o, {m: evaluate(o, p)}))
+             .sort((a,b) => b.m.score - a.m.score || a.dueIn - b.dueIn);
+}
+</script>
+<script>
+/* ===================== onboarding ===================== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+let step = 1;
+let draft = {name:"",course:"",discipline:DISCIPLINES[0],year:1,skills:[],interests:[],types:[],cities:[],remote:true,abroad:false,paidOnly:false};
+
+function chipSet(host, items, arr, opts){
+  host.innerHTML = "";
+  items.forEach(item => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = item;
+    b.setAttribute("aria-pressed", arr.includes(item));
+    b.onclick = () => {
+      const i = arr.indexOf(item);
+      if (i > -1) arr.splice(i,1); else arr.push(item);
+      b.setAttribute("aria-pressed", arr.includes(item));
+      if (opts && opts.after) opts.after();
+    };
+    host.appendChild(b);
+  });
+}
+
+function boolChips(){
+  const host = $("#obPrefs"); host.innerHTML = "";
+  [["Remote opportunities","remote"],["Opportunities abroad","abroad"],["Only funded / paid ones","paidOnly"]]
+  .forEach(([label,key]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip"; b.textContent = label;
+    b.setAttribute("aria-pressed", !!draft[key]);
+    b.onclick = () => { draft[key] = !draft[key]; b.setAttribute("aria-pressed", !!draft[key]); };
+    host.appendChild(b);
+  });
+}
+
+function buildOnboarding(){
+  $("#obDiscipline").innerHTML = DISCIPLINES.map(d => '<option>' + esc(d) + '</option>').join("");
+  $("#obCount").textContent = SAMPLE.length;
+  $("#obName").value = draft.name;
+  $("#obCourse").value = draft.course;
+  $("#obDiscipline").value = draft.discipline;
+  $("#obYear").value = draft.year;
+  chipSet($("#obSkills"), SKILLS.concat(draft.skills.filter(s => !SKILLS.includes(s))), draft.skills);
+  chipSet($("#obFields"), FIELDS, draft.interests);
+  chipSet($("#obTypes"), TYPES, draft.types);
+  chipSet($("#obCities"), CITIES.concat(draft.cities.filter(c => !CITIES.includes(c))), draft.cities);
+  boolChips();
+  goStep(1);
+}
+
+function goStep(n){
+  step = n;
+  $$(".ob-step").forEach(el => el.classList.toggle("hidden", +el.dataset.step !== n));
+  $$(".steps i").forEach((el,i) => el.classList.toggle("on", i < n));
+  $("#obBack").classList.toggle("hidden", n === 1);
+  $("#obNext").textContent = n === 4 ? "Show my radar" : "Continue";
+  $("#obHint").textContent = "Step " + n + " of 4";
+}
+
+$("#obNext").onclick = () => {
+  if (step === 1){
+    draft.name = $("#obName").value.trim();
+    draft.course = $("#obCourse").value.trim();
+    draft.discipline = $("#obDiscipline").value;
+    draft.year = +$("#obYear").value;
+    if (!draft.course){ $("#obCourse").focus(); toast("Add your degree or course first"); return; }
+  }
+  if (step === 3 && !draft.interests.length){ toast("Pick at least one field you want to explore"); return; }
+  if (step === 4){ finishOnboarding(); return; }
+  goStep(step + 1);
+};
+$("#obBack").onclick = () => goStep(step - 1);
+$("#obSkillAddBtn").onclick = () => {
+  const v = $("#obSkillAdd").value.trim();
+  if (!v) return;
+  if (!draft.skills.includes(v)) draft.skills.push(v);
+  $("#obSkillAdd").value = "";
+  chipSet($("#obSkills"), SKILLS.concat(draft.skills.filter(s => !SKILLS.includes(s))), draft.skills);
+};
+$("#obCityAddBtn").onclick = () => {
+  const v = $("#obCityAdd").value.trim();
+  if (!v) return;
+  if (!draft.cities.includes(v)) draft.cities.push(v);
+  $("#obCityAdd").value = "";
+  chipSet($("#obCities"), CITIES.concat(draft.cities.filter(c => !CITIES.includes(c))), draft.cities);
+};
+$("#obForm").addEventListener("keydown", e => {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  if (e.target.id === "obSkillAdd") $("#obSkillAddBtn").click();
+  else if (e.target.id === "obCityAdd") $("#obCityAddBtn").click();
+  else $("#obNext").click();
+});
+
+function finishOnboarding(){
+  profile = JSON.parse(JSON.stringify(draft));
+  save(KEY_P, profile);
+  $("#onboard").classList.add("hidden");
+  $("#app").classList.remove("hidden");
+  render();
+  toast(profile.name ? "Radar tuned for " + profile.name : "Radar tuned");
+}
+
+/* ===================== rendering ===================== */
+const ICON = {
+  ext:'<svg viewBox="0 0 24 24"><path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
+  bookmark:'<svg viewBox="0 0 24 24"><path d="M6 3.5h12v17l-6-4.6-6 4.6z"/></svg>',
+  pin:'<svg viewBox="0 0 24 24"><path d="M12 21s7-5.5 7-11a7 7 0 1 0-14 0c0 5.5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>',
+  cal:'<svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="16" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>',
+  check:'<svg viewBox="0 0 24 24"><path d="M20 6.5 9.5 17.5 4 12"/></svg>',
+  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v9M14.5 10a2.5 2.5 0 0 0-5 .5c0 2.5 5 1.5 5 3.5a2.5 2.5 0 0 1-5 .5"/></svg>'
+};
+
+function ring(pct){
+  const r = 27, c = 2 * Math.PI * r, on = c * pct / 100;
+  return '<div class="ring"><svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">' +
+    '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--ring-track)" stroke-width="5"/>' +
+    '<circle cx="32" cy="32" r="' + r + '" fill="none" stroke="var(--lime)" stroke-width="5" stroke-linecap="round" ' +
+    'stroke-dasharray="' + on.toFixed(1) + ' ' + c.toFixed(1) + '"/></svg>' +
+    '<span class="val">' + pct + '<small>% MATCH</small></span></div>';
+}
+
+function dueBadge(o){
+  const cls = o.dueIn <= 7 ? "badge due hot" : o.dueIn <= 21 ? "badge due" : "badge";
+  const txt = o.dueIn <= 0 ? "Closes today" : o.dueIn === 1 ? "1 day left" : o.dueIn + " days left";
+  return '<span class="' + cls + '">' + txt + '</span>';
+}
+
+function card(o){
+  const m = o.m;
+  const isSaved = saved.has(o.id);
+  const gapItems = [];
+  m.eligIssues.forEach(t => gapItems.push("<li>" + esc(t) + "</li>"));
+  m.missingSkills.forEach(k => gapItems.push("<li><b>" + esc(k) + "</b> is required and not on your profile. " + esc(LEARN[k] || "Pick up the basics and add one project to show for it.") + "</li>"));
+  if (!m.missingSkills.length && m.strengthen.length)
+    gapItems.push("<li>You clear the bar. To stand out, add <b>" + esc(m.strengthen[0]) + "</b> — " + esc(LEARN[m.strengthen[0]] || "build one small project with it.") + "</li>");
+
+  return '<article class="card">' + ring(m.score) + '<div class="card-main">' +
+    '<div>' +
+      '<h3 class="card-title">' + esc(o.title) + '</h3>' +
+      '<p class="card-org"><b>' + esc(o.org) + '</b> &middot; ' + esc(o.location) + '</p>' +
+    '</div>' +
+    '<div class="badges">' +
+      '<span class="badge type">' + esc(o.type) + '</span>' +
+      (o.paid ? '<span class="badge paid">Funded</span>' : '<span class="badge">Unpaid</span>') +
+      '<span class="badge">' + (o.remote ? "Remote" : o.abroad ? "Abroad" : "In person") + '</span>' +
+      dueBadge(o) +
+      o.fields.slice(0,2).map(f => '<span class="badge">' + esc(f) + '</span>').join("") +
+    '</div>' +
+    '<p class="card-desc">' + esc(o.summary) + '</p>' +
+    '<div class="why"><span class="lbl">Why this is on your radar</span>' + esc(m.why) + '</div>' +
+    (gapItems.length ? '<div class="gap"><span class="lbl">' + (m.eligible && !m.eligIssues.length ? "To be a stronger candidate" : "What is standing in the way") + '</span><ul>' + gapItems.join("") + '</ul></div>' : "") +
+    '<div class="factrow">' +
+      '<span class="fact">' + ICON.cal + ' Deadline <b class="mono">' + fmtDate(o.deadline) + '</b></span>' +
+      '<span class="fact">' + ICON.coin + ' ' + esc(o.stipend) + '</span>' +
+      '<span class="fact">' + ICON.check + ' ' + esc(o.eligibility) + '</span>' +
+    '</div>' +
+    '<div class="card-actions">' +
+      '<a class="apply" href="' + esc(o.url) + '" target="_blank" rel="noopener noreferrer">Apply on ' + esc(o.org.split(",")[0]) + ' ' + ICON.ext + '</a>' +
+      '<button class="iconbtn" data-save="' + o.id + '" aria-pressed="' + isSaved + '">' + ICON.bookmark + (isSaved ? "Saved" : "Save") + '</button>' +
+      '<span class="srcnote">via ' + esc(o.source) + '</span>' +
+    '</div>' +
+  '</div></article>';
+}
+
+const NOTICE = '<div class="notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.2v.1"/></svg>' +
+  '<span><b>Prototype data.</b> These are real programmes, but the dates shown are illustrative sample data. Always confirm the deadline on the official page before you plan around it.</span></div>';
+</script>
+<script>
+/* ===================== filtering ===================== */
+function activeFilters(){
+  return filters.types.size || filters.field || filters.loc || filters.mode || filters.pay || filters.due || filters.q;
+}
+function passes(o){
+  if (filters.types.size && !filters.types.has(o.type)) return false;
+  if (filters.field && !o.fields.includes(filters.field)) return false;
+  if (filters.loc === "Remote" && !o.remote) return false;
+  if (filters.loc === "Abroad" && !o.abroad) return false;
+  if (filters.loc && filters.loc !== "Remote" && filters.loc !== "Abroad" && !o.cities.includes(filters.loc)) return false;
+  if (filters.mode === "remote" && !o.remote) return false;
+  if (filters.mode === "onsite" && o.remote) return false;
+  if (filters.pay === "paid" && !o.paid) return false;
+  if (filters.pay === "unpaid" && o.paid) return false;
+  if (filters.due && o.dueIn > +filters.due) return false;
+  if (filters.q){
+    const hay = (o.title + " " + o.org + " " + o.fields.join(" ") + " " + o.needSkills.join(" ") + " " +
+                 o.niceSkills.join(" ") + " " + o.summary + " " + o.type + " " + o.location).toLowerCase();
+    if (!hay.includes(filters.q.toLowerCase())) return false;
+  }
+  return true;
+}
+function sortList(list){
+  const c = list.slice();
+  if (filters.sort === "deadline") c.sort((a,b) => a.dueIn - b.dueIn);
+  else if (filters.sort === "new") c.sort((a,b) => a.addedAgo - b.addedAgo);
+  else c.sort((a,b) => b.m.score - a.m.score || a.dueIn - b.dueIn);
+  return c;
+}
+
+/* ===================== views ===================== */
+function ranked(){ return rank(OPPS, profile); }
+
+function renderRail(){
+  const p = profile;
+  $("#railProfile").innerHTML =
+    '<h4>' + esc(p.name || "Your profile") + '</h4>' +
+    '<p class="meta">' + esc(YEAR_WORD[p.year]) + ' &middot; ' + esc(p.course) + '<br>' +
+      (p.cities.length ? esc(p.cities.slice(0,3).join(", ")) : "No city preference") +
+      (p.remote ? " &middot; open to remote" : "") + '</p>' +
+    '<div class="tagline">' + p.interests.slice(0,4).map(i => '<span class="minitag">' + esc(i) + '</span>').join("") +
+      (p.interests.length > 4 ? '<span class="minitag">+' + (p.interests.length - 4) + '</span>' : "") + '</div>';
+  const r = ranked();
+  $("#kFeed").textContent = r.filter(o => o.m.score >= 60).length;
+  $("#kSaved").textContent = saved.size;
+}
+
+function renderFeed(){
+  const list = sortList(ranked().filter(passes));
+  const strong = list.filter(o => o.m.score >= 75).length;
+  $("#pageH").textContent = profile.name ? profile.name + "'s radar" : "Your radar";
+  $("#pageSub").textContent = "Ranked against your profile — strongest match first.";
+  $("#content").innerHTML = NOTICE +
+    '<div class="resultline"><b>' + list.length + '</b> opportunities' +
+      (strong ? ' &middot; <b>' + strong + '</b> strong matches' : "") +
+      (activeFilters() ? " &middot; filtered" : "") + '</div>' +
+    (list.length ? list.map(card).join("") : emptyState("Nothing matches those filters", "Loosen one filter — deadline and location are usually the ones cutting the list down."));
+}
+
+function renderSaved(){
+  const list = sortList(ranked().filter(o => saved.has(o.id)));
+  $("#pageH").textContent = "Saved";
+  $("#pageSub").textContent = "Everything you have bookmarked, closing soonest last if you sort by deadline.";
+  $("#content").innerHTML = list.length
+    ? '<div class="resultline"><b>' + list.length + '</b> saved</div>' + list.map(card).join("")
+    : emptyState("Nothing saved yet", "Hit Save on anything on your radar and it lands here, with its deadline tracked on the dashboard.");
+}
+
+function emptyState(h, p){
+  return '<div class="empty"><h3>' + esc(h) + '</h3><p>' + esc(p) + '</p></div>';
+}
+
+function renderDash(){
+  const r = ranked();
+  const strong = r.filter(o => o.m.score >= 75);
+  const week = r.filter(o => o.dueIn <= 7);
+  const savedList = r.filter(o => saved.has(o.id));
+  const watch = savedList.length ? savedList : r.slice(0, 10);
+  const deadlines = watch.slice().sort((a,b) => a.dueIn - b.dueIn).slice(0, 8);
+  const recommended = r.filter(o => !saved.has(o.id)).slice(0, 3);
+
+  /* skill gaps across the top of the feed */
+  const tally = {};
+  r.slice(0, 15).forEach(o => o.m.missingSkills.forEach(k => tally[k] = (tally[k] || 0) + 1));
+  const gaps = Object.keys(tally).sort((a,b) => tally[b] - tally[a]).slice(0, 4);
+
+  $("#pageH").textContent = "Dashboard";
+  $("#pageSub").textContent = "Where you stand this week.";
+
+  const tiles =
+    '<div class="statgrid">' +
+      '<div class="stat-tile accent"><span class="num mono">' + strong.length + '</span><span class="lbl">strong matches (75%+)</span></div>' +
+      '<div class="stat-tile"><span class="num mono">' + saved.size + '</span><span class="lbl">saved opportunities</span></div>' +
+      '<div class="stat-tile"><span class="num mono">' + week.length + '</span><span class="lbl">closing within 7 days</span></div>' +
+      '<div class="stat-tile"><span class="num mono">' + (deadlines[0] ? deadlines[0].dueIn : "—") + '</span><span class="lbl">days to your next deadline</span></div>' +
+    '</div>';
+
+  const dl = '<div class="panel"><div class="panel-h"><h3>Upcoming deadlines</h3><span class="n">' +
+    (savedList.length ? "from your saved list" : "from your top matches") + '</span></div><div class="dl-list">' +
+    (deadlines.length ? deadlines.map(o => {
+      const cls = o.dueIn <= 7 ? "hot" : o.dueIn <= 21 ? "soon" : "ok";
+      return '<button class="dl" data-goto="' + o.id + '"><span class="dl-bar ' + cls + '"></span>' +
+        '<span><span class="dl-t">' + esc(o.title) + '</span><span class="dl-m">' + esc(o.org) + ' &middot; ' + esc(o.type) + '</span></span>' +
+        '<span class="dl-when"><b>' + o.dueIn + 'd</b><span>' + fmtDate(o.deadline) + '</span></span></button>';
+    }).join("") : '<p class="prose">Nothing tracked yet — save something from your radar.</p>') + '</div></div>';
+
+  const lu = '<div class="panel"><div class="panel-h"><h3>What to learn next</h3><span class="n">from your top 15</span></div>' +
+    '<div class="levelup">' + (gaps.length ? gaps.map(k =>
+      '<div class="lu"><span class="pct mono">' + Math.round(tally[k] / 15 * 100) + '%</span><div><b>' + esc(k) + '</b>' +
+      '<p>' + esc(LEARN[k] || "Build one small project with it and put it on your profile.") + '</p></div></div>').join("")
+      : '<p class="prose">You already meet the stated requirements across your top matches. Depth beats breadth from here — go deeper on one project rather than adding another skill.</p>') +
+    '</div></div>';
+
+  $("#content").innerHTML = tiles + '<div class="dash">' + dl + lu + '</div>' +
+    '<div class="resultline" style="margin-top:8px"><b>Recommended for you</b> &middot; highest match, not yet saved</div>' +
+    recommended.map(card).join("");
+}
+
+function renderSources(){
+  $("#pageH").textContent = "Sources";
+  $("#pageSub").textContent = "Where listings come from, and how to plug in more.";
+  const list = SOURCES.map(s =>
+    '<div class="src"><span class="pip' + (s.live ? "" : " idle") + '"></span>' +
+    '<div><b>' + esc(s.name) + '</b><p>' + esc(s.note) + '</p></div>' +
+    '<span class="state' + (s.live ? " live" : "") + '">' + (s.live ? "Live" : "Ready to connect") + '</span></div>').join("");
+
+  const code =
+'<span class="c">// Every source is an adapter returning normalised records.</span>\n' +
+'<span class="c">// Add a permitted feed by adding one object to SOURCES.</span>\n' +
+'SOURCES.push({\n' +
+'  id: "partner-feed",\n' +
+'  name: "Partner university feed",\n' +
+'  kind: "RSS",\n' +
+'  live: true,\n' +
+'  <span class="k">fetch</span>: async () =&gt; {\n' +
+'    const raw = await fetch(FEED_URL).then(r =&gt; r.json());\n' +
+'    return raw.items.map(toRecord);   <span class="c">// map into the canonical shape</span>\n' +
+'  }\n' +
+'});';
+
+  $("#content").innerHTML = NOTICE +
+    '<div class="panel"><div class="panel-h"><h3>Connected and available</h3><span class="n">' + SOURCES.length + ' sources</span></div>' +
+    '<div class="srclist">' + list + '</div></div>' +
+    '<div class="panel"><div class="panel-h"><h3>Adding a source</h3></div>' +
+    '<p class="prose">The prototype ships with a hand-curated set rather than scraped listings. Nothing in the ranking, filtering or dashboard code knows where a record came from — it only sees the canonical shape below. ' +
+    'A permitted API, an authorised partner feed, or a CSV your placement cell maintains all enter the same way: <strong>one adapter, one fetch, one mapping function</strong>.</p>' +
+    '<div class="codebox">' + code + '</div>' +
+    '<p class="prose" style="margin-top:12px"><strong>Record fields:</strong> id, title, org, type, fields[], location, cities[], remote, abroad, paid, stipend, deadline, years[], disciplines[], needSkills[], niceSkills[], beginner, eligibility, summary, url, source. ' +
+    'Anything missing degrades gracefully — a listing with no skills data simply scores on field, eligibility and location instead.</p></div>';
+}
+
+function render(){
+  renderRail();
+  const showFilters = view === "feed" || view === "saved";
+  $("#filterBar").classList.toggle("hidden", !showFilters);
+  $(".search").classList.toggle("hidden", !showFilters);
+  $("#clearF").classList.toggle("hidden", !activeFilters());
+  $$("#tabs .tab").forEach(t => t.setAttribute("aria-current", t.dataset.view === view));
+  if (view === "feed") renderFeed();
+  else if (view === "saved") renderSaved();
+  else if (view === "dash") renderDash();
+  else renderSources();
+}
+
+/* ===================== events ===================== */
+document.addEventListener("click", e => {
+  const sv = e.target.closest("[data-save]");
+  if (sv){
+    const id = sv.dataset.save;
+    if (saved.has(id)){ saved.delete(id); toast("Removed from saved"); }
+    else { saved.add(id); toast("Saved — deadline now tracked on your dashboard"); }
+    save(KEY_S, Array.from(saved));
+    render();
+    return;
+  }
+  const go = e.target.closest("[data-goto]");
+  if (go){ view = "feed"; filters.q = ""; $("#q").value = ""; render();
+    const el = Array.from(document.querySelectorAll(".card-title")).find(n => n.textContent === (OPPS.find(o => o.id === go.dataset.goto) || {}).title);
+    if (el) el.closest(".card").scrollIntoView({behavior:"smooth", block:"center"});
+  }
+});
+
+$("#tabs").addEventListener("click", e => {
+  const t = e.target.closest(".tab"); if (!t) return;
+  view = t.dataset.view; render(); window.scrollTo({top:0, behavior:"smooth"});
+});
+
+function buildFilterBar(){
+  $("#typeChips").innerHTML = TYPES.map(t => '<button class="tchip" data-type="' + t + '" aria-pressed="false">' + t + '</button>').join("");
+  $("#typeChips").onclick = e => {
+    const b = e.target.closest(".tchip"); if (!b) return;
+    const t = b.dataset.type;
+    if (filters.types.has(t)) filters.types.delete(t); else filters.types.add(t);
+    b.setAttribute("aria-pressed", filters.types.has(t));
+    render();
+  };
+  $("#fField").innerHTML = '<option value="">All fields</option>' + FIELDS.map(f => '<option>' + esc(f) + '</option>').join("");
+  const cityOpts = CITIES.filter(c => OPPS.some(o => o.cities.includes(c)));
+  $("#fLoc").innerHTML = '<option value="">Any location</option><option>Remote</option><option>Abroad</option>' +
+    cityOpts.map(c => '<option>' + esc(c) + '</option>').join("");
+  [["fField","field"],["fLoc","loc"],["fMode","mode"],["fPay","pay"],["fDue","due"],["fSort","sort"]].forEach(([id,key]) => {
+    const el = document.getElementById(id);
+    el.onchange = () => {
+      filters[key] = el.value;
+      el.classList.toggle("active", !!el.value && key !== "sort");
+      render();
+    };
+  });
+  let t;
+  $("#q").oninput = e => { clearTimeout(t); t = setTimeout(() => { filters.q = e.target.value.trim(); render(); }, 160); };
+  $("#clearF").onclick = () => {
+    filters.types.clear(); filters.field = filters.loc = filters.mode = filters.pay = filters.due = filters.q = "";
+    $("#q").value = "";
+    ["fField","fLoc","fMode","fPay","fDue"].forEach(id => { const el = document.getElementById(id); el.value = ""; el.classList.remove("active"); });
+    $$(".tchip").forEach(b => b.setAttribute("aria-pressed","false"));
+    render();
+  };
+}
+
+$("#editProfile").onclick = () => {
+  draft = JSON.parse(JSON.stringify(profile));
+  $("#app").classList.add("hidden");
+  $("#onboard").classList.remove("hidden");
+  buildOnboarding();
+};
+$("#themeToggle").onclick = () => {
+  const cur = document.documentElement.getAttribute("data-theme");
+  const isDark = cur ? cur === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const next = isDark ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", next);
+  save(KEY_T, next);
+};
+$("#resetAll").onclick = () => {
+  [KEY_P, KEY_S].forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+  profile = null; saved = new Set();
+  draft = {name:"",course:"",discipline:DISCIPLINES[0],year:1,skills:[],interests:[],types:[],cities:[],remote:true,abroad:false,paidOnly:false};
+  $("#app").classList.add("hidden");
+  $("#onboard").classList.remove("hidden");
+  buildOnboarding();
+};
+
+let toastTimer;
+function toast(msg){
+  const el = $("#toast");
+  el.textContent = msg; el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* ===================== boot ===================== */
+(async function init(){
+  const th = load(KEY_T, null);
+  if (th) document.documentElement.setAttribute("data-theme", th);
+
+  OPPS = await SOURCES[0].fetch();
+  saved = new Set(load(KEY_S, []).filter(id => OPPS.some(o => o.id === id)));
+  profile = load(KEY_P, null);
+
+  buildFilterBar();
+
+  if (profile && profile.course){
+    $("#onboard").classList.add("hidden");
+    $("#app").classList.remove("hidden");
+    render();
+  } else {
+    buildOnboarding();
+  }
+})();
+</script>
+</body>
+</html>
